@@ -1,0 +1,6 @@
+{
+  "name": "ShriNivesh",
+  "description": "Indian mutual fund research, financial calculators, and portfolio analytics platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
