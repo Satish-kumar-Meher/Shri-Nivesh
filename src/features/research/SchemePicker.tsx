@@ -54,8 +54,10 @@ export function SchemePicker({
   const filteredItems = (data?.items ?? [])
     .filter((s) => {
       if (selectedCodes.includes(s.schemeCode)) return false;
-      if (planFilter !== 'All' && s.plan !== planFilter) return false;
-      if (growthOnly && s.option !== 'Growth' && s.option !== 'Unknown') return false;
+      if (debounced.trim()) {
+        if (planFilter !== 'All' && s.plan !== planFilter) return false;
+        if (growthOnly && s.option !== 'Growth' && s.option !== 'Unknown') return false;
+      }
       return true;
     })
     .slice(0, 8);

@@ -5,40 +5,34 @@ import { cn } from '@/utils/cn';
 
 const FAQ_ITEMS = [
   {
-    id: 'faq-direct-regular',
-    question: 'What is the difference between Direct and Regular mutual fund plans?',
+    id: 'faq-compare-funds',
+    question: 'How can I compare two mutual funds before investing?',
     answer:
-      'Both plans invest in the exact same underlying portfolio managed by the same fund manager. Regular plans include distributor commission inside the expense ratio, while Direct plans omit distributor commission and therefore carry a lower expense ratio and separate NAV. ShriNivesh labels Plan and Option explicitly on every scheme listing.',
+      'You can compare mutual funds by analysing their historical returns, expense ratios, risk measures, fund categories, benchmark performance, and portfolio holdings. ShriNivesh provides research tools to help investors evaluate these factors and make more informed investment decisions. Past performance does not guarantee future returns.',
   },
   {
-    id: 'faq-historical-vs-assumed',
-    question: 'How do historical NAV backtests differ from financial planning calculators?',
+    id: 'faq-sip-returns',
+    question: 'Are SIP calculator returns guaranteed or only estimated?',
     answer:
-      'Planning calculators (such as the SIP illustration on this page) use a constant user-entered return assumption to model compounding scenarios. Research tools (such as SIP Backtest, Rolling Returns, and Crash & Recovery) run exclusively on historical daily AMFI / MFapi NAV records so you can inspect real volatility and drawdowns.',
+      'SIP calculators provide estimated future values based on an assumed rate of return and investment duration. Mutual fund returns are market-linked and not guaranteed. Actual returns may vary depending on market conditions, fund performance, and investment duration. These calculations should be treated as illustrations rather than assured outcomes.',
   },
   {
-    id: 'faq-data-coverage',
-    question: 'Why are AUM, expense ratios, and benchmark returns marked unavailable?',
+    id: 'faq-stop-sip',
+    question: 'What happens if I stop my SIP before completing the investment period?',
     answer:
-      'Free public feeds (AMFI NAVAll.txt and MFapi) provide daily NAVs and scheme metadata, not scheme AUM, TER disclosures, or TRI benchmark histories. Rather than fabricating numbers, ShriNivesh marks unavailable fields openly.',
+      'You can generally pause or discontinue your SIP at any time, subject to the terms of your investment platform and fund. Your existing mutual fund units will remain invested and continue to be subject to market movements. You can choose to hold or redeem them, keeping applicable exit loads and tax implications in mind.',
   },
   {
-    id: 'faq-portfolio-privacy',
-    question: 'Are my uploaded portfolio CSV files stored on a server?',
+    id: 'faq-capital-gains-tax',
+    question: 'How are mutual fund capital gains taxed in India?',
     answer:
-      'No. Portfolio X-Ray is designed to parse uploaded CSV portfolio files and manual entries strictly inside your browser memory with zero server upload or forced login walls.',
+      'Mutual fund taxation depends on the fund category, investment date, and holding period. Equity-oriented funds and debt-oriented funds may have different tax treatments under Indian income tax rules. Capital gains may be classified as short-term or long-term, depending on the applicable provisions. Investors should check the latest tax regulations before redeeming their investments.',
   },
   {
-    id: 'faq-news-separation',
-    question: 'How does ShriNivesh separate mutual fund news from broader market news?',
+    id: 'faq-multiple-vs-selected',
+    question: 'Is it better to invest in multiple mutual funds or focus on a few selected funds?',
     answer:
-      'Mutual fund updates (scheme revisions, fund house announcements, and index fund news) are displayed separately from broader equity, IPO, and general market commentary. Every article links directly to the original publisher with clear source attribution and publication date.',
-  },
-  {
-    id: 'faq-advisory-boundary',
-    question: 'Does ShriNivesh provide personalised buy or sell tips?',
-    answer:
-      'No. Research views, calculators, and Portfolio X-Ray observations are neutral educational analytics based on transparent rules and user inputs. Mutual fund investments are subject to market risks; always read scheme-related documents carefully.',
+      'Investing in multiple mutual funds does not necessarily mean better diversification. Holding too many funds with similar investment strategies or overlapping stock holdings can increase complexity without providing meaningful diversification. It is generally important to select funds based on your financial goals, risk tolerance, investment horizon, and asset allocation rather than simply increasing the number of funds in your portfolio.',
   },
 ] as const;
 

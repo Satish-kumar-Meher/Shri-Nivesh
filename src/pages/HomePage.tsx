@@ -1,14 +1,10 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Calculator,
   Compass,
-  Layers,
-  LineChart,
   Mail,
   MapPin,
   Phone,
-  ShieldCheck,
 } from 'lucide-react';
 import { Button, PageContainer, SectionHeading } from '@/components/ui';
 import { GlobalLiveSearchBox } from '@/components/layout/GlobalLiveSearchBox';
@@ -21,10 +17,14 @@ import { PortfolioAnalyticsPreview } from '@/features/portfolio-analytics/Portfo
 import { NewsFeedPanel } from '@/features/news/NewsFeedPanel';
 import { InvestorFaqSection } from '@/features/home/InvestorFaqSection';
 import { HeroDashboardPreview } from '@/features/home/HeroDashboardPreview';
+import { PrivateInvestorSection } from '@/features/home/PrivateInvestorSection';
 
-const POPULAR_SCHEMES = SCHEME_DIRECTORY_FIXTURES.filter((scheme) =>
-  ['122639', '125497', '135762', '143260'].includes(scheme.schemeCode)
-);
+const POPULAR_SCHEME_CODES = ['152136', '147920', '148489', '143260'] as const;
+
+const POPULAR_SCHEMES = POPULAR_SCHEME_CODES.flatMap((code) => {
+  const match = SCHEME_DIRECTORY_FIXTURES.find((scheme) => scheme.schemeCode === code);
+  return match ? [match] : [];
+});
 
 const RESEARCH_HIGHLIGHTS = RESEARCH_MODULES.slice(0, 6);
 const PLANNING_HIGHLIGHTS = CALCULATOR_MODULES.filter((mod) =>
@@ -42,33 +42,6 @@ const TOOL_HIGHLIGHTS = CALCULATOR_MODULES.filter((mod) =>
     'tax-estimator',
   ].includes(mod.slug)
 );
-
-const TRUST_COMMITMENTS = [
-  {
-    icon: LineChart,
-    title: 'Official NAV Roadmap',
-    description:
-      'Designed around official AMFI NAVAll.txt and MFapi daily histories — never fabricated return curves.',
-  },
-  {
-    icon: Calculator,
-    title: 'Explicit Assumptions',
-    description:
-      'Forward projections clearly label assumed compounding rates and keep tax/inflation caveats visible.',
-  },
-  {
-    icon: Layers,
-    title: 'Transparent Data Scope',
-    description:
-      'Unverified TERs and AUMs stay marked unavailable instead of guessed.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Browser-Only Privacy',
-    description:
-      'Portfolio X-Ray processes uploaded CSV portfolio files strictly in browser memory with zero server storage.',
-  },
-] as const;
 
 export function HomePage() {
   useDocumentTitle(
@@ -108,12 +81,6 @@ export function HomePage() {
                   >
                     <span>Explore Mutual Funds</span>
                   </Link>
-                  <Link
-                    to="/portfolio-xray"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/20 px-4 text-sm font-medium text-[#e2ebe7] hover:bg-white/10 transition-colors whitespace-nowrap"
-                  >
-                    <span>Portfolio X-Ray</span>
-                  </Link>
                 </div>
               </div>
 
@@ -127,14 +94,14 @@ export function HomePage() {
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#cfe0d9]">
                   <span className="w-full sm:w-auto text-[#b8cec6]">Popular:</span>
-                  <Link to="/mutual-funds/122639" className="underline underline-offset-4 hover:text-white whitespace-nowrap">
-                    Parag Parikh Flexi Cap
+                  <Link to="/mutual-funds/152135" className="underline underline-offset-4 hover:text-white whitespace-nowrap">
+                    Helios Flexi Cap
                   </Link>
-                  <Link to="/mutual-funds/125497" className="underline underline-offset-4 hover:text-white whitespace-nowrap">
-                    SBI Small Cap
+                  <Link to="/mutual-funds/147919" className="underline underline-offset-4 hover:text-white whitespace-nowrap">
+                    ITI Small Cap
                   </Link>
-                  <Link to="/calculators/wealth-calculator" className="underline underline-offset-4 hover:text-white whitespace-nowrap">
-                    Wealth &amp; Goal Calculator
+                  <Link to="/mutual-funds/120403" className="underline underline-offset-4 hover:text-white whitespace-nowrap">
+                    Invesco India Mid Cap
                   </Link>
                 </div>
               </div>
@@ -150,19 +117,6 @@ export function HomePage() {
       {/* 2. Trust & Credibility Section (Strictly verified business info; zero invented ARN/years/awards) */}
       <section>
         <PageContainer className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST_COMMITMENTS.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="rounded-xl border border-border-warm bg-surface p-5"
-              >
-                <Icon className="h-4 w-4 text-forest" aria-hidden="true" />
-                <h2 className="mt-3 text-sm font-semibold text-ink">{title}</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-strong">{description}</p>
-              </div>
-            ))}
-          </div>
-
           <div className="flex flex-col gap-4 rounded-xl border border-border-warm bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-ink">
@@ -297,6 +251,9 @@ export function HomePage() {
           </div>
         </PageContainer>
       </section>
+
+      {/* Private Investor Services Lead Section */}
+      <PrivateInvestorSection />
 
       {/* 4. Interactive Financial Planning Preview */}
       <section>

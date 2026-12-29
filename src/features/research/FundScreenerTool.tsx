@@ -60,14 +60,18 @@ export function FundScreenerTool() {
   });
 
   const suggestionItems = useMemo(() => {
-    return (liveMatches?.items ?? [])
+    const items = liveMatches?.items ?? [];
+    if (!debouncedSuggestions.trim()) {
+      return items.slice(0, 8);
+    }
+    return items
       .filter((s) => {
         if (plan !== 'All' && s.plan !== plan) return false;
         if (option !== 'All' && s.option !== option) return false;
         return true;
       })
       .slice(0, 8);
-  }, [liveMatches?.items, plan, option]);
+  }, [liveMatches?.items, debouncedSuggestions, plan, option]);
 
   const updateParam = (updates: Record<string, string | null>, resetPage = true) => {
     const next = new URLSearchParams(searchParams);
@@ -247,7 +251,7 @@ export function FundScreenerTool() {
             header={
               searchInput.trim()
                 ? `Quick jump (${suggestionItems.length} matching)`
-                : `Popular ${plan !== 'All' ? `${plan} ` : ''}schemes`
+                : 'Popular AMFI mutual fund schemes'
             }
             renderItem={(scheme) => (
               <>

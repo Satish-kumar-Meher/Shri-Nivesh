@@ -719,7 +719,7 @@ async function startServer() {
     try {
       const { entry, isStale } = await fetchAmfiDirectory();
       if (!q) {
-        const featuredCodes = ['122639', '120503', '118989', '119551', '125497', '120716', '119598', '120465'];
+        const featuredCodes = ['140225', '147920', '152136', '105503', '154785', '139529'];
         const featured = featuredCodes
           .map((code) => entry.byCode.get(code))
           .filter((item): item is DirectoryScheme => Boolean(item))
