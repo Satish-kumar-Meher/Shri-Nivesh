@@ -9,7 +9,7 @@ import {
   shiftIsoDate,
   type CashFlow,
   type NavDataPoint,
-} from './mfReturns';
+} from './mfReturns.js';
 
 export interface NamedNavSeries {
   schemeCode: string;

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import * as XLSX from 'xlsx';
-import { parseToIsoDate } from '../amfiParser';
+import { parseToIsoDate } from '../amfiParser.js';
 import type {
   DataAdapter,
   DataFreshnessStatus,

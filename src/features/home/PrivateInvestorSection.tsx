@@ -98,17 +98,17 @@ export function PrivateInvestorSection() {
     if (error) setError(null);
   };
 
+  const isAmountValid = Boolean(rawDigits) && Number.isFinite(numericValue) && numericValue > 0;
+  const whatsappUrl = isAmountValid
+    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildPrivateDiscussionMessage(formattedDisplay))}`
+    : '#';
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
 
-    if (!rawDigits || !Number.isFinite(numericValue) || numericValue <= 0) {
+    if (!isAmountValid) {
       setError('Please enter a valid investment amount greater than ₹0.');
-      return;
     }
-
-    const message = buildPrivateDiscussionMessage(formattedDisplay);
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -290,8 +290,16 @@ export function PrivateInvestorSection() {
                 </div>
 
                 <div className="border-t border-border-warm bg-cream-subtle px-5 py-4 sm:px-6 space-y-2.5">
-                  <button
-                    type="submit"
+                  <a
+                    href={whatsappUrl}
+                    target={isAmountValid ? '_blank' : undefined}
+                    rel={isAmountValid ? 'noopener noreferrer' : undefined}
+                    onClick={(event) => {
+                      if (!isAmountValid) {
+                        event.preventDefault();
+                        setError('Please enter a valid investment amount greater than ₹0.');
+                      }
+                    }}
                     className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-forest px-5 text-sm font-semibold text-white transition-all duration-200 hover:bg-forest-hover hover:shadow-sm cursor-pointer"
                   >
                     <MessageCircle className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
@@ -300,7 +308,7 @@ export function PrivateInvestorSection() {
                       className="h-4 w-4 text-gold transition-transform duration-200 group-hover:translate-x-0.5 shrink-0"
                       aria-hidden="true"
                     />
-                  </button>
+                  </a>
 
                   <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
                     <ShieldCheck className="h-3.5 w-3.5 text-forest shrink-0" aria-hidden="true" />
