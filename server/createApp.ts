@@ -34,7 +34,21 @@ import {
   getVerifiedAmcOfficialLinks,
   getVerifiedAmcSlugs,
 } from './data/amcOfficialLinks.js';
-import { computeFreshness } from './data/disclosurePipeline.js';
+
+function computeFreshness(
+  isoDate: string | null | undefined,
+  thresholds: { freshDays: number; agingDays: number } = { freshDays: 35, agingDays: 65 },
+  nowMs = Date.now()
+): 'fresh' | 'aging' | 'stale' | 'unknown' {
+  if (!isoDate) return 'unknown';
+  const parsed = Date.parse(`${isoDate.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(parsed)) return 'unknown';
+  const ageDays = (nowMs - parsed) / 86_400_000;
+  if (ageDays < 0) return 'fresh';
+  if (ageDays <= thresholds.freshDays) return 'fresh';
+  if (ageDays <= thresholds.agingDays) return 'aging';
+  return 'stale';
+}
 
 const DEFAULT_PORT = Number(process.env.PORT) || 3000;
 

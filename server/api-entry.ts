@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApiApp } from '../server/createApp.js';
+import { createApiApp } from './createApp.js';
 
 // Disable Vercel's default body parser so Express handles JSON payloads natively
 // (POST /api/mf/metrics), and allow up to 60s for cold peer-quartile cohorts.
