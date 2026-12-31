@@ -80,6 +80,34 @@ export function LoanEmiCalculator() {
       description="Calculate reducing-balance loan installments, total interest cost, principal vs interest split, and period-by-period amortization schedules."
       onReset={reset}
       onDownloadCsv={handleCsv}
+      pdfFileName="shrinivesh-loan-emi.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Loan Summary',
+          items: [
+            { label: 'Loan Principal', value: formatINR(principal) },
+            { label: 'Interest Rate (p.a.)', value: `${ratePct}%` },
+            { label: 'Tenure / Frequency', value: `${tenureYears} Years (${freqLabel})` },
+            { label: `${freqLabel} EMI`, value: formatINR(result.periodicPayment) },
+            { label: 'Total Interest', value: formatINR(result.baselineTotalInterest) },
+            { label: 'Total Payable', value: formatINR(result.baselineTotalPayable) },
+          ],
+        },
+        {
+          type: 'table',
+          title: `Amortization Schedule (First ${Math.min(36, result.schedule.length)} Periods)`,
+          headers: ['Period', 'Opening Balance', 'EMI', 'Principal', 'Interest', 'Closing Balance'],
+          rows: result.schedule.slice(0, 36).map((r) => [
+            String(r.period),
+            formatINR(r.openingBalance),
+            formatINR(r.payment),
+            formatINR(r.principalPaid),
+            formatINR(r.interestPaid),
+            formatINR(r.closingBalance),
+          ]),
+        },
+      ]}
       formulas={[
         'EMI = P × r × (1+r)^n / ((1+r)^n − 1), where r = annual rate / payments per year.',
         'At 0% interest, periodic payment simplifies cleanly to Principal / Total Periods.',

@@ -63,6 +63,31 @@ export function RetirementStressTestTool() {
       ]}
       onReset={() => setInputs(DEFAULT_STRESS_INPUTS)}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-retirement-stress-test.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Retirement Plan Assumptions & Monte Carlo',
+          items: [
+            { label: 'Current / Retirement Age', value: `${inputs.currentAge} / ${inputs.retirementAge} yrs` },
+            { label: 'Base Corpus at Retirement', value: formatINR(result.baseCorpusAtRetirement) },
+            { label: 'Current Savings / Monthly SIP', value: `${formatINR(inputs.currentSavings)} / ${formatINR(inputs.monthlySip)}` },
+            { label: 'MC Survival Probability', value: `${result.survivalRatePct.toFixed(1)}%` },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Deterministic Shock Scenarios',
+          headers: ['Scenario', 'Description', 'Corpus at Retirement', 'Final Balance', 'Outcome'],
+          rows: result.scenarios.map((s) => [
+            s.name,
+            s.description,
+            formatINR(s.corpusAtRetirement),
+            formatINR(s.finalBalance),
+            s.sustained ? 'Sustained' : `Exhausted Age ${s.exhaustedAge}`,
+          ]),
+        },
+      ]}
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Inputs Panel */}

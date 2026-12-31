@@ -162,6 +162,33 @@ export function RoiCagrCalculator({ defaultMode = 'standard' }: RoiCagrCalculato
       description="Calculate compound annual growth rate (CAGR) for single lump-sum investments, or switch to XIRR when irregular additional cash flows or withdrawals occur."
       onReset={reset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-cagr-xirr.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Return Analysis Summary',
+          items: [
+            { label: 'Mode', value: mode === 'standard' ? 'CAGR (Lump Sum)' : 'XIRR (Irregular Cash Flows)' },
+            { label: 'Date Range', value: `${startDate} to ${endDate}` },
+            { label: 'CAGR', value: result.cagrPct !== null ? `${result.cagrPct.toFixed(2)}% p.a.` : 'N/A' },
+            { label: 'XIRR', value: result.xirrPct !== null ? `${result.xirrPct.toFixed(2)}% p.a.` : 'N/A' },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Cash Flow Ledger',
+          headers: ['Date', 'Cash Flow Type', 'Signed Amount (INR)'],
+          rows: [
+            [startDate, 'Initial Investment', formatINR(-Math.abs(initialCost))],
+            ...additionalCashFlows.map((cf) => [
+              cf.date,
+              cf.amount < 0 ? 'Additional Investment' : 'Withdrawal / Redemption',
+              formatINR(cf.amount),
+            ]),
+            [endDate, 'Ending Value', formatINR(finalValue)],
+          ],
+        },
+      ]}
       formulas={[
         'CAGR % = ((Ending Value / Initial Cost)^(365.25 / Days) − 1) × 100 — strictly for single start/end cash flows.',
         'XIRR solves Σ CF_i / (1 + r)^((d_i − d_0) / 365) = 0 across dated investments (negative) and withdrawals/final value (positive).',

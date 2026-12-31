@@ -99,6 +99,34 @@ export function NpvCalculator() {
       description="Discount expected future cash flows (positive inflows or negative follow-on outlays) back to today using your required cost of capital or hurdle rate."
       onReset={reset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-npv-analysis.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Discounted Cash Flow Summary',
+          items: [
+            { label: 'Initial Investment', value: formatINR(initialInvestment) },
+            { label: 'Discount Rate (p.a.)', value: `${discountRatePct}% (${frequency})` },
+            { label: 'Net Present Value (NPV)', value: formatINR(result.npv) },
+            { label: 'Profitability Index', value: result.profitabilityIndex !== null ? result.profitabilityIndex.toFixed(2) : 'N/A' },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Cash Flow Schedule',
+          headers: ['Period', 'Nominal Cash Flow', 'Discount Factor', 'Present Value', 'Cumulative PV'],
+          rows: [
+            ['0', formatINR(-initialInvestment), '1.0000', formatINR(-initialInvestment), formatINR(-initialInvestment)],
+            ...result.rows.map((r) => [
+              String(r.period),
+              formatINR(r.cashFlow),
+              r.discountFactor.toFixed(4),
+              formatINR(r.presentValue),
+              formatINR(r.cumulativePv),
+            ]),
+          ],
+        },
+      ]}
       formulas={[
         'NPV = −Initial Outlay + Σ [ CF_t / (1 + r)^t ], where t runs from period 1 to N.',
         'For monthly frequency, periodic discount rate r = (annual discount rate % / 100) / 12.',

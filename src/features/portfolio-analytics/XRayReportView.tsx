@@ -1,4 +1,4 @@
-import { FileDown, Printer } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { generatePortfolioPdfReport } from '@/utils/portfolioExport';
 import { formatINR, formatPercent } from '@/utils/currency';
@@ -20,7 +20,7 @@ export function XRayReportView({
   const analysisDateIso = new Date().toISOString().slice(0, 10);
 
   const handleDownloadPdf = () => {
-    generatePortfolioPdfReport({
+    void generatePortfolioPdfReport({
       overview,
       risk,
       analysisDateIso,
@@ -31,20 +31,16 @@ export function XRayReportView({
     <div className="space-y-6">
       <div className="no-print flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium text-gold-ink">Portfolio X-Ray · Export &amp; Print</p>
+          <p className="text-xs font-medium text-gold-ink">Portfolio X-Ray · Export</p>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-ink">Portfolio report</h1>
           <p className="mt-1 text-sm text-muted-strong">
-            Download a branded PDF portfolio summary or print cleanly straight from your browser.
+            Download a branded ShriNivesh PDF portfolio summary straight from your browser.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" size="sm" onClick={handleDownloadPdf}>
             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Download PDF Report</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => window.print()}>
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Print Report</span>
+            <span>Download PDF</span>
           </Button>
         </div>
       </div>

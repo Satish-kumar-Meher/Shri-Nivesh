@@ -60,6 +60,32 @@ export function SwpSustainabilityTool() {
       ]}
       onReset={handleReset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-swp-sustainability.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Sustainability Parameters',
+          items: [
+            { label: 'Starting Corpus', value: formatINR(corpus) },
+            { label: 'Annual Inflation', value: `${inflationPct}%` },
+            { label: 'Target Horizon', value: `${horizonYears} Years` },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'SWP Sustainability Matrix',
+          headers: [
+            'Initial SWR (%)',
+            'Starting Monthly',
+            ...SWP_MATRIX_RETURNS.map((r) => `${r}% Return`),
+          ],
+          rows: matrix.map((row) => [
+            `${row.swrPct}%`,
+            formatINR(row.initialMonthlyWithdrawal),
+            ...row.cells.map((c) => c.label),
+          ]),
+        },
+      ]}
     >
       <section className="rounded-xl border border-border-warm bg-surface p-5">
         <h2 className="text-base font-bold text-ink">Sustainability Parameters</h2>

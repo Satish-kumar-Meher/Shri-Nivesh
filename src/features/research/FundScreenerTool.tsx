@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Download, RotateCcw } from 'lucide-react';
+import { Download, FileDown, RotateCcw } from 'lucide-react';
 import {
   Button,
   EmptyState,
@@ -17,6 +17,7 @@ import { queryKeys } from '@/api/queryKeys';
 import { fetchBatchSchemeMetrics, fetchMfDirectory, searchMfSchemes } from '@/services/mfApiService';
 import { useDebounce } from '@/hooks/useDebounce';
 import { downloadCsvFile } from '@/utils/researchMath';
+import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import { formatNav, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
 import { cn } from '@/utils/cn';
@@ -206,6 +207,43 @@ export function FundScreenerTool() {
     );
   };
 
+  const handleExportPdf = () => {
+    if (enrichedRows.length === 0) return;
+    void generateShriNiveshPdf({
+      fileName: 'shrinivesh-screener.pdf',
+      eyebrow: 'Research Tool · Multi-Filter Screening',
+      reportTitle: 'Mutual Fund Screener Report',
+      reportSubtitle: `${enrichedRows.length} schemes on current page`,
+      sections: [
+        {
+          type: 'table',
+          title: 'Screened Schemes',
+          headers: [
+            'Scheme Name',
+            'Category',
+            'Latest NAV',
+            '1Y %',
+            '3Y CAGR',
+            '5Y CAGR',
+            'Vol %',
+            'Max DD %',
+          ],
+          rows: enrichedRows.map(({ scheme, metric }) => [
+            scheme.fullName,
+            `${scheme.assetClass} · ${scheme.subCategory}`,
+            scheme.latestNav !== null ? scheme.latestNav.toFixed(2) : 'N/A',
+            metric?.return1YPct !== null && metric?.return1YPct !== undefined ? `${metric.return1YPct.toFixed(2)}%` : 'N/A',
+            metric?.cagr3YPct !== null && metric?.cagr3YPct !== undefined ? `${metric.cagr3YPct.toFixed(2)}%` : 'N/A',
+            metric?.cagr5YPct !== null && metric?.cagr5YPct !== undefined ? `${metric.cagr5YPct.toFixed(2)}%` : 'N/A',
+            metric?.volatilityPct !== null && metric?.volatilityPct !== undefined ? `${metric.volatilityPct.toFixed(2)}%` : 'N/A',
+            metric?.maxDrawdownPct !== null && metric?.maxDrawdownPct !== undefined ? `${metric.maxDrawdownPct.toFixed(2)}%` : 'N/A',
+          ]),
+        },
+      ],
+      notes: ['Data source: AMFI NAVAll.txt directory + MFapi.in daily NAV metrics.'],
+    });
+  };
+
   const facets = data?.facets;
 
   return (
@@ -215,10 +253,16 @@ export function FundScreenerTool() {
       description="Screen official AMFI-listed mutual funds by asset class, subcategory, AMC, plan, option, track record, trailing CAGR, volatility, drawdown, and 3-year rolling consistency — computed live from real NAV histories."
       dataSourceLabel="AMFI NAVAll.txt directory + server-cached MFapi.in daily NAV metrics"
       headerActions={
-        <Button variant="secondary" size="sm" onClick={handleExportCsv} disabled={enrichedRows.length === 0}>
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Export CSV</span>
-        </Button>
+        <>
+          <Button variant="secondary" size="sm" onClick={handleExportCsv} disabled={enrichedRows.length === 0}>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export CSV</span>
+          </Button>
+          <Button variant="secondary" size="sm" onClick={handleExportPdf} disabled={enrichedRows.length === 0}>
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Download PDF</span>
+          </Button>
+        </>
       }
       methodologyPoints={[
         'Returns (1Y, 3Y CAGR, 5Y CAGR), annualized volatility (daily std dev × √252), maximum drawdown, and 3-year positive rolling consistency are computed server-side from verified ascending MFapi.in NAV series.',
@@ -226,7 +270,6 @@ export function FundScreenerTool() {
         'Sorting automatically places schemes lacking sufficient history at the bottom so incomplete measurements are never ranked above complete records.',
       ]}
       assumptions={[
-        'Expense ratio (TER), Assets Under Management (AUM), official TRI benchmark alpha/outperformance, and SEBI Riskometer labels are not supplied by AMFI NAVAll.txt or MFapi.in and are therefore not fabricated or used as filters.',
         'Minimum track-record and minimum 3Y CAGR filters apply once the current page metrics finish computing.',
       ]}
     >

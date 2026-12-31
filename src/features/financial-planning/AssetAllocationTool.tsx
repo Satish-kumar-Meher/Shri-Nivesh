@@ -73,6 +73,31 @@ export function AssetAllocationTool() {
       ]}
       onReset={handleReset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-asset-allocation.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Portfolio Allocation Summary',
+          items: [
+            { label: 'Total Portfolio Amount', value: formatINR(amount) },
+            { label: 'Investment Horizon', value: `${horizonYears} Years` },
+            { label: 'Expected Blended Return', value: `${result.blendedReturnPct.toFixed(2)}% p.a.` },
+            { label: 'Estimated Volatility', value: `${result.estimatedVolatilityPct.toFixed(2)}%` },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Asset Class Breakdown',
+          headers: ['Asset Class', 'Weight (%)', 'Allocation (INR)', 'Assumed Return (%)', 'Volatility (%)'],
+          rows: result.slices.map((s) => [
+            s.name,
+            `${s.weightPct.toFixed(1)}%`,
+            formatINR(s.amount),
+            `${s.expectedReturnPct.toFixed(1)}%`,
+            `${s.volatilityPct.toFixed(1)}%`,
+          ]),
+        },
+      ]}
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Inputs Panel */}

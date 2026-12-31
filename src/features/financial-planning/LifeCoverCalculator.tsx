@@ -117,6 +117,31 @@ export function LifeCoverCalculator() {
       description="Estimate family protection requirements across income replacement or living expenses, outstanding debt, dependants' needs, and future goals minus existing cover and financial assets."
       onReset={reset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-life-cover-estimate.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Protection Summary',
+          items: [
+            { label: 'Total Required Protection', value: formatINR(result.totalRequiredProtection) },
+            { label: 'Existing Protection & Assets', value: formatINR(result.existingProtection) },
+            {
+              label: isCovered ? 'Coverage Surplus' : 'Net Coverage Gap',
+              value: formatINR(Math.abs(result.coverageGap)),
+            },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Needs & Offsets Breakdown',
+          headers: ['Component', 'Category', 'Amount (INR)'],
+          rows: result.breakdown.map((row) => [
+            row.label,
+            row.kind === 'need' ? 'Need' : 'Offset',
+            formatINR(row.amount),
+          ]),
+        },
+      ]}
       formulas={[
         'Base support need = max(Annual Income × Years, Annual Household Expenses × Years) to prevent double-counting living expenses from the same income stream.',
         'Total Required Protection = Base support need + Outstanding Loans + Dependants’ Support + Future Goals.',

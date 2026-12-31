@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
   name: 'ShriNivesh',
-  tagline: 'Mutual fund research, calculators, and portfolio analytics for Indian investors.',
+  tagline: 'AMFI-registered Mutual Fund Distributor (ARN-312321)',
   domain: 'https://www.shrinivesh.com',
   email: 'support@shrinivesh.com',
   phone: '+91 9348112495',

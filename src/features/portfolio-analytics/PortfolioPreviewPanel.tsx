@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Printer, Upload } from 'lucide-react';
+import { FileDown, Upload } from 'lucide-react';
+import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import {
   Button,
   DataTable,
@@ -70,6 +71,44 @@ export function PortfolioPreviewPanel({ sectionLabel }: PortfolioPreviewPanelPro
     },
   ];
 
+  const handleDownloadPdf = () => {
+    void generateShriNiveshPdf({
+      fileName: `shrinivesh-portfolio-preview.pdf`,
+      eyebrow: 'Portfolio X-Ray · Sample Preview',
+      reportTitle: `Portfolio X-Ray — ${sectionLabel}`,
+      sections: [
+        {
+          type: 'summary',
+          title: 'Portfolio Summary',
+          items: [
+            { label: 'Sample Portfolio Value', value: formatINR(totals.current) },
+            { label: 'Total Invested', value: formatINR(totals.invested) },
+            { label: 'Unrealised Gain / Loss', value: formatINR(totals.gain) },
+            {
+              label: 'Absolute Return',
+              value: formatPercent(totals.absPct, { signed: true, decimals: 1 }),
+            },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Holdings Breakdown',
+          headers: ['Scheme', 'Category', 'AMFI Code', 'Invested (INR)', 'Current Value (INR)', 'Weight'],
+          rows: PORTFOLIO_INPUT_FIXTURE.map((row) => [
+            row.schemeName,
+            row.category,
+            row.schemeCode,
+            formatINR(row.investedAmount),
+            formatINR(row.currentValue),
+            totals.current > 0
+              ? formatPercent((row.currentValue / totals.current) * 100, { decimals: 1 })
+              : '0.0%',
+          ]),
+        },
+      ],
+    });
+  };
+
   return (
     <div className="space-y-6">
       <SectionHeading
@@ -85,9 +124,9 @@ export function PortfolioPreviewPanel({ sectionLabel }: PortfolioPreviewPanelPro
                 <span>Import CSV (Phase 4)</span>
               </Button>
             </Link>
-            <Button variant="primary" size="sm" onClick={() => window.print()}>
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Print Layout</span>
+            <Button variant="primary" size="sm" onClick={handleDownloadPdf}>
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download PDF</span>
             </Button>
           </div>
         }

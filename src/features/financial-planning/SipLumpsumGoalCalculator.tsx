@@ -87,6 +87,32 @@ export function SipLumpsumGoalCalculator({ defaultMode = 'sip' }: SipLumpsumGoal
       description="Estimate wealth creation from recurring monthly SIPs, one-time lumpsum investments, combined SIP + Lumpsum plans, or solve the monthly SIP needed to reach a target goal."
       onReset={reset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-sip-lumpsum-projection.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Wealth & Goal Projection Summary',
+          items: [
+            { label: 'Calculator Mode', value: mode.toUpperCase() },
+            { label: 'Total Invested', value: formatINR(result.totalInvested) },
+            { label: 'Estimated Gains', value: formatINR(result.estimatedGains) },
+            { label: 'Projected Future Value', value: formatINR(result.futureValue) },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Year-by-Year Projection Schedule',
+          headers: ['Year', 'Annual SIP', 'Total Invested', 'Estimated Gains', 'Future Value', 'Real Value'],
+          rows: result.yearlySchedule.map((r) => [
+            String(r.year),
+            formatINR(r.annualSip),
+            formatINR(r.totalInvested),
+            formatINR(r.estimatedGains),
+            formatINR(r.futureValue),
+            formatINR(r.realValue),
+          ]),
+        },
+      ]}
       formulas={[
         'Monthly effective rate r_m = (annual return % / 100) / 12 using standard annuity-due monthly compounding.',
         'Each SIP installment is invested at the start of the month: Balance = (Balance + SIP) × (1 + r_m).',

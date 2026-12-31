@@ -151,7 +151,7 @@ export function SchemeRiskTab({ points, source }: SchemeRiskTabProps) {
       <div className="rounded-xl border border-border-warm bg-cream-subtle p-4 sm:p-5 text-xs leading-relaxed text-muted-strong space-y-1.5">
         <p className="font-semibold text-ink">Methodology &amp; Data Scope Note</p>
         <p>
-          Volatility and drawdown are calculated directly from official ascending daily NAV history using sample standard deviation annualized by √252 trading days. Official SEBI Riskometer labels, benchmark-relative ratios (Alpha, Beta, Tracking Error, R²), and Sharpe/Sortino peer comparisons are not provided by AMFI NAVAll.txt or MFapi.in and are intentionally omitted rather than estimated.
+          Volatility and drawdown are calculated directly from official ascending daily NAV history using sample standard deviation annualized by √252 trading days.
         </p>
       </div>
     </div>

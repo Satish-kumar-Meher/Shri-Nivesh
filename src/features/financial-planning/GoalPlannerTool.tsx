@@ -121,6 +121,34 @@ export function GoalPlannerTool() {
       ]}
       onReset={handleReset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-goal-planner.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Combined Goals Summary',
+          items: [
+            { label: 'Active Goals Tracked', value: String(summary.activeCount) },
+            { label: 'Combined Future Cost', value: formatINR(summary.combinedFutureCost) },
+            { label: 'Total Monthly SIP Needed', value: formatINR(summary.combinedMonthlySip) },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Goal-by-Goal Funding Plan',
+          headers: ['Goal', 'Present Cost', 'Years', 'Return / Infl.', 'Future Target', 'Required SIP/mo'],
+          rows: goals.map((g, idx) => {
+            const res = summary.results[idx];
+            return [
+              g.name,
+              formatINR(g.presentCost),
+              `${g.years}y`,
+              `${g.expectedReturnPct}% / ${g.inflationPct}%`,
+              formatINR(res.futureTarget),
+              formatINR(res.requiredMonthlySip),
+            ];
+          }),
+        },
+      ]}
     >
       {/* Top Combined Summary Strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">

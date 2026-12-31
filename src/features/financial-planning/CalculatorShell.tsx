@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Check, ChevronDown, Download, Info, Link2, Printer, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, Download, FileDown, Info, Link2, RotateCcw } from 'lucide-react';
 import { Button, SectionHeading } from '@/components/ui';
+import { generateShriNiveshPdf, type ShriNiveshPdfSection } from '@/utils/shriNiveshPdf';
 
 export interface CalculatorShellProps {
   eyebrow: string;
@@ -10,6 +11,8 @@ export interface CalculatorShellProps {
   assumptions: string[];
   onReset: () => void;
   onDownloadCsv?: () => void;
+  getPdfSections?: () => ShriNiveshPdfSection[];
+  pdfFileName?: string;
   shareUrl?: string;
   children: ReactNode;
 }
@@ -22,6 +25,8 @@ export function CalculatorShell({
   assumptions,
   onReset,
   onDownloadCsv,
+  getPdfSections,
+  pdfFileName,
   shareUrl,
   children,
 }: CalculatorShellProps) {
@@ -35,6 +40,27 @@ export function CalculatorShell({
     } catch {
       // Clipboard unavailable in restricted context
     }
+  };
+
+  const handleDownloadPdf = () => {
+    const slug =
+      pdfFileName ??
+      `shrinivesh-${title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')}.pdf`;
+
+    const sections: ShriNiveshPdfSection[] = getPdfSections
+      ? getPdfSections()
+      : [{ type: 'text', title, body: description }];
+
+    void generateShriNiveshPdf({
+      fileName: slug,
+      eyebrow,
+      reportTitle: title,
+      sections,
+      notes: [...formulas, ...assumptions],
+    });
   };
 
   return (
@@ -56,9 +82,9 @@ export function CalculatorShell({
                 <span>Download CSV</span>
               </Button>
             ) : null}
-            <Button variant="secondary" size="sm" onClick={() => window.print()}>
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Print</span>
+            <Button variant="secondary" size="sm" onClick={handleDownloadPdf}>
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download PDF</span>
             </Button>
             <Button variant="secondary" size="sm" onClick={() => { void handleShare(); }}>
               {copied ? (

@@ -1,9 +1,8 @@
 import * as XLSX from 'xlsx';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { downloadCsvFile } from './researchMath';
 import { formatINR, formatPercent } from './currency';
 import { formatDisplayDate } from './date';
+import { generateShriNiveshPdf, type ShriNiveshPdfSection } from './shriNiveshPdf';
 import type {
   PortfolioOverviewMetrics,
   PortfolioRiskAnalytics,
@@ -110,142 +109,85 @@ export function downloadPortfolioXlsxTemplate(): void {
   XLSX.writeFile(wb, 'shrinivesh-portfolio-template.xlsx');
 }
 
-export function generatePortfolioPdfReport(params: {
+export async function generatePortfolioPdfReport(params: {
   overview: PortfolioOverviewMetrics;
   risk: PortfolioRiskAnalytics | null;
   analysisDateIso: string;
-}): void {
+}): Promise<void> {
   const { overview, risk, analysisDateIso } = params;
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const marginX = 40;
 
-  // Brand header bar
-  doc.setFillColor(25, 61, 53); // #193d35
-  doc.rect(0, 0, pageWidth, 68, 'F');
-  doc.setFillColor(217, 154, 85); // #d99a55
-  doc.rect(0, 65, pageWidth, 3, 'F');
-
-  doc.setTextColor(247, 241, 232); // #f7f1e8
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-  doc.text('ShriNivesh — Portfolio X-Ray Report', marginX, 34);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
-  doc.text(
-    `Analysis Date: ${formatDisplayDate(analysisDateIso)}  |  Schemes: ${overview.schemeCount}  |  AMCs: ${overview.amcCount}`,
-    marginX,
-    52
-  );
-
-  let y = 92;
-
-  // Executive Summary KPI Grid
-  doc.setTextColor(38, 53, 46);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('1. Portfolio Overview', marginX, y);
-  y += 10;
-
-  autoTable(doc, {
-    startY: y,
-    margin: { left: marginX, right: marginX },
-    head: [['Metric', 'Value', 'Metric', 'Value']],
-    body: [
-      [
-        'Total Portfolio Value',
-        formatINR(overview.totalValue),
-        'Total Invested',
-        formatINR(overview.totalInvested),
+  const sections: ShriNiveshPdfSection[] = [
+    {
+      type: 'summary',
+      title: '1. Portfolio Overview',
+      items: [
+        { label: 'Total Portfolio Value', value: formatINR(overview.totalValue) },
+        { label: 'Total Invested', value: formatINR(overview.totalInvested) },
+        { label: 'Unrealised Gain / Loss', value: formatINR(overview.unrealizedGain) },
+        {
+          label: 'Absolute Return',
+          value:
+            overview.absoluteReturnPct !== null
+              ? formatPercent(overview.absoluteReturnPct, { signed: true })
+              : 'N/A',
+        },
+        {
+          label: 'Portfolio XIRR',
+          value:
+            overview.xirrPct !== null
+              ? formatPercent(overview.xirrPct, { signed: true })
+              : 'Needs dates',
+        },
+        {
+          label: 'Schemes / AMCs',
+          value: `${overview.schemeCount} / ${overview.amcCount}`,
+        },
       ],
-      [
-        'Unrealised Gain / Loss',
-        formatINR(overview.unrealizedGain),
-        'Absolute Return',
-        overview.absoluteReturnPct !== null ? formatPercent(overview.absoluteReturnPct, { signed: true }) : 'N/A',
-      ],
-      [
-        'Portfolio XIRR',
-        overview.xirrPct !== null ? formatPercent(overview.xirrPct, { signed: true }) : 'Needs dates',
-        'Schemes / AMCs',
-        `${overview.schemeCount} / ${overview.amcCount}`,
-      ],
-    ],
-    theme: 'grid',
-    headStyles: { fillColor: [25, 61, 53], textColor: [255, 255, 255], fontSize: 9 },
-    bodyStyles: { fontSize: 9, textColor: [38, 53, 46] },
-    alternateRowStyles: { fillColor: [250, 247, 242] },
-  });
+    },
+    {
+      type: 'table',
+      title: '2. Asset Allocation',
+      headers: ['Asset Class', 'Schemes', 'Amount (INR)', 'Weight %'],
+      rows: overview.assetAllocation.map((row) => [
+        row.label,
+        String(row.count),
+        formatINR(row.amount),
+        formatPercent(row.pct, { decimals: 1 }),
+      ]),
+    },
+    {
+      type: 'table',
+      title: '3. Scheme Summary',
+      headers: ['Scheme', 'Asset / Category', 'Invested', 'Current Value', 'Weight'],
+      rows: overview.schemeWeights.map(({ scheme, weightPct }) => [
+        scheme.schemeName,
+        `${scheme.assetClass} · ${scheme.category}`,
+        formatINR(scheme.investedAmount),
+        formatINR(scheme.currentValue),
+        formatPercent(weightPct, { decimals: 1 }),
+      ]),
+      columnStyles: { 0: { cellWidth: 185 } },
+    },
+  ];
 
-  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 20;
-
-  // Asset Allocation & Schemes
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('2. Asset Allocation & Scheme Summary', marginX, y);
-  y += 10;
-
-  autoTable(doc, {
-    startY: y,
-    margin: { left: marginX, right: marginX },
-    head: [['Asset Class', 'Schemes', 'Amount (INR)', 'Weight %']],
-    body: overview.assetAllocation.map((row) => [
-      row.label,
-      String(row.count),
-      formatINR(row.amount),
-      formatPercent(row.pct, { decimals: 1 }),
-    ]),
-    theme: 'striped',
-    headStyles: { fillColor: [25, 61, 53], fontSize: 8.5 },
-    bodyStyles: { fontSize: 8.5, textColor: [38, 53, 46] },
-  });
-
-  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 14;
-
-  autoTable(doc, {
-    startY: y,
-    margin: { left: marginX, right: marginX },
-    head: [['Scheme', 'Asset / Category', 'Invested', 'Current Value', 'Weight']],
-    body: overview.schemeWeights.map(({ scheme, weightPct }) => [
-      scheme.schemeName,
-      `${scheme.assetClass} · ${scheme.category}`,
-      formatINR(scheme.investedAmount),
-      formatINR(scheme.currentValue),
-      formatPercent(weightPct, { decimals: 1 }),
-    ]),
-    theme: 'striped',
-    headStyles: { fillColor: [35, 79, 69], fontSize: 8 },
-    bodyStyles: { fontSize: 8, textColor: [38, 53, 46] },
-    columnStyles: { 0: { cellWidth: 195 } },
-  });
-
-  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 20;
-
-  // Risk Summary
   if (risk) {
-    if (y > 660) {
-      doc.addPage();
-      y = 48;
-    }
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.text('3. Historical Risk & Return Analytics', marginX, y);
-    y += 10;
-
-    autoTable(doc, {
-      startY: y,
-      margin: { left: marginX, right: marginX },
-      head: [['Risk Metric', 'Value', 'Measurement Window']],
-      body: [
+    sections.push({
+      type: 'table',
+      title: '4. Historical Risk & Return Analytics',
+      headers: ['Risk Metric', 'Value', 'Measurement Window'],
+      rows: [
         [
           'Annualized Return (CAGR)',
-          risk.annualizedReturnPct !== null ? formatPercent(risk.annualizedReturnPct, { signed: true }) : 'N/A',
-          `${formatDisplayDate(risk.commonStartDate)} – ${formatDisplayDate(risk.commonEndDate)}`,
+          risk.annualizedReturnPct !== null
+            ? formatPercent(risk.annualizedReturnPct, { signed: true })
+            : 'N/A',
+          `${formatDisplayDate(risk.commonStartDate)} - ${formatDisplayDate(risk.commonEndDate)}`,
         ],
         [
-          'Annualized Volatility (σ)',
-          risk.annualizedVolatilityPct !== null ? formatPercent(risk.annualizedVolatilityPct) : 'N/A',
+          'Annualized Volatility (sigma)',
+          risk.annualizedVolatilityPct !== null
+            ? formatPercent(risk.annualizedVolatilityPct)
+            : 'N/A',
           `${risk.observationDays} aligned trading days`,
         ],
         [
@@ -261,35 +203,19 @@ export function generatePortfolioPdfReport(params: {
           'Overlapping NAV-weighted series',
         ],
       ],
-      theme: 'grid',
-      headStyles: { fillColor: [25, 61, 53], fontSize: 8.5 },
-      bodyStyles: { fontSize: 8.5, textColor: [38, 53, 46] },
     });
-
-    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 18;
   }
 
-  // Methodology & Disclosures footer
-  if (y > 700) {
-    doc.addPage();
-    y = 48;
-  }
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(25, 61, 53);
-  doc.text('Methodology, Data Sources & Disclosures', marginX, y);
-  y += 12;
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.8);
-  doc.setTextColor(92, 91, 83);
-  const disclaimerText = [
-    '• Data sources: Live NAVs and historical NAV series come from official AMFI NAVAll.txt / MFapi.in.',
-    '• Privacy: Personal portfolio values, units, cash flows, and uploaded spreadsheets are processed strictly inside your browser memory and local storage. No personal portfolio data is uploaded to ShriNivesh servers.',
-    '• Disclaimer: This report is generated solely for educational analysis and portfolio review. Past performance may or may not be sustained in future. Mutual fund investments are subject to market risks; read all scheme-related documents carefully.',
-  ].join('\n');
-  const wrapped = doc.splitTextToSize(disclaimerText, pageWidth - marginX * 2);
-  doc.text(wrapped, marginX, y);
-
-  doc.save(`shrinivesh-portfolio-xray-${analysisDateIso}.pdf`);
+  await generateShriNiveshPdf({
+    fileName: `shrinivesh-portfolio-xray-${analysisDateIso}.pdf`,
+    eyebrow: 'Portfolio X-Ray',
+    reportTitle: 'Portfolio X-Ray Report',
+    reportSubtitle: `${overview.schemeCount} schemes · ${overview.amcCount} AMCs`,
+    generatedDateIso: analysisDateIso,
+    sections,
+    notes: [
+      'Data sources: Live NAVs and historical NAV series come from official AMFI NAVAll.txt / MFapi.in.',
+      'Privacy: Personal portfolio values, units, cash flows, and uploaded spreadsheets are processed strictly inside your browser memory and local storage. No personal portfolio data is uploaded to ShriNivesh servers.',
+    ],
+  });
 }

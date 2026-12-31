@@ -330,7 +330,7 @@ export function FundHouseDirectory({
           {includeClosedEnded
             ? 'Showing all listed schemes including closed-ended funds and FMPs.'
             : `Leaves out ${data.summary.closedEndedExcluded.toLocaleString('en-IN')} closed-ended fund and FMP plan rows so figures reflect open-ended line-ups.`}
-          {' '}Equity, Hybrid, and Debt count actively managed schemes; index funds and ETFs are counted apart. Scheme AUM is not published in AMFI NAVAll.txt or MFapi, so Share shows share of the open-ended fund line-up.
+          {' '}Equity, Hybrid, and Debt count actively managed schemes; index funds and ETFs are counted apart.
         </p>
         <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-xs font-medium text-muted-strong hover:text-ink">
           <input

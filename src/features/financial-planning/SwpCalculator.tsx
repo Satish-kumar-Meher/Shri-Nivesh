@@ -67,6 +67,33 @@ export function SwpCalculator() {
       description="Estimate how long your corpus lasts under regular monthly withdrawals with optional annual inflation step-up and a strict non-negative balance floor."
       onReset={reset}
       onDownloadCsv={handleCsv}
+      pdfFileName="shrinivesh-swp-projection.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'SWP Projection Summary',
+          items: [
+            { label: 'Initial Corpus', value: formatINR(initialCorpus) },
+            { label: 'Monthly Withdrawal', value: formatINR(monthlyWithdrawal) },
+            { label: 'Expected Return / Horizon', value: `${annualReturnPct}% p.a. / ${years} yrs` },
+            { label: 'Initial Withdrawal Rate', value: `${initialSwrPct.toFixed(2)}% p.a.` },
+            { label: 'Total Withdrawn', value: formatINR(result.totalWithdrawn) },
+            { label: 'Ending Balance', value: formatINR(result.endingBalance) },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Yearly Withdrawal Schedule',
+          headers: ['Year', 'Annual Withdrawn', 'Cumulative Withdrawn', 'Interest Earned', 'Ending Balance'],
+          rows: result.yearlySchedule.map((r) => [
+            String(r.year),
+            formatINR(r.annualWithdrawn),
+            formatINR(r.totalWithdrawn),
+            formatINR(r.interestEarned),
+            formatINR(r.endingBalance),
+          ]),
+        },
+      ]}
       formulas={[
         'Monthly compounding uses nominal rate r_m = (expected annual return % / 100) / 12 before each end-of-month payout.',
         'Balance_t = max(0, Balance_{t-1} × (1 + r_m) − Withdrawal_t).',

@@ -66,6 +66,36 @@ export function TaxEstimatorTool() {
       ]}
       onReset={() => setInputs(DEFAULT_TAX_INPUTS)}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-mf-tax-estimate.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Capital Gains Tax Summary',
+          items: [
+            { label: 'Classification', value: result.classification.toUpperCase() },
+            { label: 'Gain Type', value: `${result.gainType} (${result.sectionLabel})` },
+            { label: 'Total Estimated Tax', value: formatINR(result.totalTax) },
+            { label: 'Net Post-Tax Proceeds', value: formatINR(result.netPostTaxProceeds) },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Detailed Tax Computation',
+          headers: ['Line Item', 'Amount (INR)'],
+          rows: [
+            ['Purchase Cost', formatINR(inputs.purchaseCost)],
+            ['Redemption Value', formatINR(inputs.redemptionValue)],
+            ['Gross Capital Gain', formatINR(result.grossGain)],
+            ['Exemption Applied (Sec 112A)', formatINR(result.exemptionApplied)],
+            ['Taxable Gain', formatINR(result.taxableGain)],
+            [`Base Tax (@ ${result.applicableRatePct}%)`, formatINR(result.baseTax)],
+            [`Surcharge (@ ${inputs.surchargePct}%)`, formatINR(result.surchargeAmount)],
+            ['Health & Education Cess (4%)', formatINR(result.cessAmount)],
+            ['Total Estimated Tax', formatINR(result.totalTax)],
+            ['Net Post-Tax Proceeds', formatINR(result.netPostTaxProceeds)],
+          ],
+        },
+      ]}
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Inputs Panel */}

@@ -50,12 +50,6 @@ export function FundHouseMethodology({ amcName }: FundHouseMethodologyProps) {
                 </li>
               </ul>
             </div>
-            <div>
-              <h3 className="mb-1.5 font-semibold text-ink">Current feed limitations</h3>
-              <p>
-                Neither AMFI NAVAll.txt nor MFapi publishes scheme-level AUM or TRI benchmark return series. ShriNivesh never fabricates missing AUM or benchmark return data.
-              </p>
-            </div>
           </div>
         </details>
 

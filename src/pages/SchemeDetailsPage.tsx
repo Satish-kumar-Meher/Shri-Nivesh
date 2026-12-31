@@ -260,13 +260,13 @@ export function SchemeDetailsPage() {
                   <div className="border-b border-border-warm pb-3">
                     <dt className="text-xs text-muted">ISIN (Growth / Payout)</dt>
                     <dd className="mt-0.5 font-mono text-xs text-ink">
-                      {scheme.isinGrowth ?? 'Not supplied'}
+                      {scheme.isinGrowth ?? 'Not Available'}
                     </dd>
                   </div>
                   <div className="border-b border-border-warm pb-3">
                     <dt className="text-xs text-muted">ISIN (IDCW Reinvestment)</dt>
                     <dd className="mt-0.5 font-mono text-xs text-ink">
-                      {scheme.isinDivReinvestment ?? 'Not supplied'}
+                      {scheme.isinDivReinvestment ?? 'Not Available'}
                     </dd>
                   </div>
                   <div className="border-b border-border-warm pb-3 sm:border-b-0 sm:pb-0">
@@ -284,7 +284,7 @@ export function SchemeDetailsPage() {
                   <div>
                     <dt className="text-xs text-muted">AUM / Expense Ratio / Benchmark</dt>
                     <dd className="mt-0.5 text-xs text-gold-ink font-medium">
-                      Not supplied by AMFI / MFapi
+                      Not Available
                     </dd>
                   </div>
                 </dl>
@@ -341,7 +341,7 @@ export function SchemeDetailsPage() {
               {data?.isStale ? ' · Serving cached snapshot while upstream refreshes' : ''}.
             </p>
             <p>
-              Mutual fund investments are subject to market risks, read all scheme related documents carefully. Historical returns and backtests are for educational research only and do not constitute investment advice. AUM, expense ratios, fund managers, and benchmark TRI indices are not supplied by AMFI NAVAll.txt or MFapi.in.
+              Mutual fund investments are subject to market risks, read all scheme related documents carefully. Historical returns and backtests are for educational research only and do not constitute investment advice.
             </p>
           </footer>
         </div>

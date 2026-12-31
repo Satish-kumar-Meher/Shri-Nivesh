@@ -124,16 +124,6 @@ export function PrivateInvestorSection() {
           <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Copy & CTA */}
             <div className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-gold">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>For High-Value Investors</span>
-                </span>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#cfe0d9]">
-                  PRIVATE INVESTOR SERVICES
-                </span>
-              </div>
-
               <h2
                 id="private-investor-heading"
                 className="font-display text-[26px] sm:text-[32px] lg:text-[36px] font-bold leading-[1.15] tracking-tight text-white max-w-[24ch]"

@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Download } from 'lucide-react';
+import { Download, FileDown } from 'lucide-react';
 import {
   Button,
   ChartContainer,
@@ -23,6 +23,7 @@ import { ResearchToolShell } from './ResearchToolShell';
 import { SchemePicker } from './SchemePicker';
 import { POPULAR_RESEARCH_PRESETS, useSchemeDetailsBatch } from './useSchemeDetailsBatch';
 import { calculatePointToPointReturns, downloadCsvFile } from '@/utils/researchMath';
+import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import { formatCompactINR, formatINR, formatNav, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
 import type { DirectoryScheme } from '@/types';
@@ -77,6 +78,36 @@ export function PointToPointTool() {
     );
   };
 
+  const handleDownloadPdf = () => {
+    if (!detail || !result) return;
+    void generateShriNiveshPdf({
+      fileName: `shrinivesh-p2p-${detail.scheme.schemeCode}.pdf`,
+      eyebrow: 'Research Tool · Custom Date Range',
+      reportTitle: 'Point-to-Point Returns Report',
+      reportSubtitle: detail.scheme.fullName,
+      sections: [
+        {
+          type: 'summary',
+          title: 'Return Summary',
+          items: [
+            { label: 'Scheme', value: `${detail.scheme.fullName} (${detail.scheme.schemeCode})` },
+            { label: 'Holding Period', value: `${result.actualStartDate} to ${result.actualEndDate} (${result.daysHeld} days)` },
+            { label: 'Start / End NAV', value: `${result.startNav.toFixed(4)} / ${result.endNav.toFixed(4)}` },
+            { label: 'Units Allotted', value: result.unitsPurchased.toFixed(4) },
+            { label: 'Amount Invested', value: formatINR(result.investedAmount) },
+            { label: 'Ending Value', value: formatINR(result.endingValue) },
+            { label: 'Gain / Loss', value: formatINR(result.gain) },
+            {
+              label: 'Absolute / CAGR',
+              value: `${result.absoluteReturnPct.toFixed(2)}% / ${result.cagrPct !== null ? `${result.cagrPct.toFixed(2)}%` : 'N/A'}`,
+            },
+          ],
+        },
+      ],
+      notes: ['Data source: Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs.'],
+    });
+  };
+
   return (
     <ResearchToolShell
       eyebrow="Research Tool · Custom Date Range"
@@ -85,10 +116,16 @@ export function PointToPointTool() {
       dataSourceLabel="Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs"
       headerActions={
         result ? (
-          <Button variant="secondary" size="sm" onClick={handleDownloadSummary}>
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Download Summary CSV</span>
-          </Button>
+          <>
+            <Button variant="secondary" size="sm" onClick={handleDownloadSummary}>
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download Summary CSV</span>
+            </Button>
+            <Button variant="secondary" size="sm" onClick={handleDownloadPdf}>
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download PDF</span>
+            </Button>
+          </>
         ) : null
       }
       methodologyPoints={[

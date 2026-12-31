@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Info } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import {
   Breadcrumb,
   ErrorState,
@@ -198,12 +198,6 @@ export function DataSourcesPage() {
           </div>
         )}
 
-        <div className="rounded-xl border border-border-warm bg-cream/60 p-4 text-xs text-muted-strong flex items-start gap-2.5">
-          <Info className="h-4 w-4 text-forest shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            AMFI NAVAll.txt and MFapi.in supply daily NAVs, scheme codes, and historical NAV series only. They do not publish scheme AUM, expense ratios, or benchmark TRI series.
-          </p>
-        </div>
       </div>
     </PageContainer>
   );

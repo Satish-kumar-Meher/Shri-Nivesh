@@ -165,7 +165,6 @@ export function FundHouseSummary({
         {liveStats.avgConsistency3YPosPct !== null && (
           <> Average 3Y rolling positive windows: {liveStats.avgConsistency3YPosPct.toFixed(0)}%.</>
         )}
-        {' '}Scheme AUM is not published in AMFI NAVAll.txt.
       </p>
     </section>
   );

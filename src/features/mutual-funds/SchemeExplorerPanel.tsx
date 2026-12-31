@@ -669,7 +669,7 @@ export function SchemeExplorerPanel() {
           />
 
           <p className="text-[11px] leading-relaxed text-muted">
-            Directory metadata and latest NAVs are sourced from official AMFI NAVAll.txt. AUM, expense ratios, fund managers, and benchmark indices are not supplied by AMFI NAVAll.txt or MFapi.in.
+            Directory metadata and latest NAVs are sourced from official AMFI NAVAll.txt.
           </p>
         </div>
       )}

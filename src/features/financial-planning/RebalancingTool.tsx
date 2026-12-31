@@ -72,6 +72,33 @@ export function RebalancingTool() {
       ]}
       onReset={handleReset}
       onDownloadCsv={handleDownloadCsv}
+      pdfFileName="shrinivesh-rebalancing-plan.pdf"
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Rebalancing Parameters',
+          items: [
+            { label: 'Current Portfolio Total', value: formatINR(result.currentTotal) },
+            { label: 'Fresh Cash Inflow', value: formatINR(freshCash) },
+            { label: 'Drift Tolerance Band', value: `+/- ${driftBandPct}%` },
+            { label: 'Rebalance Mode', value: inflowOnly ? 'Inflow-Only' : 'Full Rebalance' },
+          ],
+        },
+        {
+          type: 'table',
+          title: 'Asset Rebalancing Action Plan',
+          headers: ['Asset Class', 'Current Value', 'Current %', 'Target %', 'Action', 'Amount', 'Post-Action %'],
+          rows: result.rows.map((r) => [
+            r.label,
+            formatINR(r.currentValue),
+            `${r.currentPct.toFixed(1)}%`,
+            `${r.targetPct.toFixed(1)}%`,
+            r.actionType,
+            formatINR(Math.abs(r.deltaAmount)),
+            `${r.postActionPct.toFixed(1)}%`,
+          ]),
+        },
+      ]}
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Inputs Panel */}
