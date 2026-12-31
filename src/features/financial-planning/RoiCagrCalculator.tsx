@@ -166,9 +166,11 @@ export function RoiCagrCalculator({ defaultMode = 'standard' }: RoiCagrCalculato
       getPdfSections={() => [
         {
           type: 'summary',
-          title: 'Return Analysis Summary',
+          title: 'User Inputs & Return Summary',
           items: [
             { label: 'Mode', value: mode === 'standard' ? 'CAGR (Lump Sum)' : 'XIRR (Irregular Cash Flows)' },
+            { label: 'Initial Investment', value: formatINR(initialCost) },
+            { label: 'Ending Value', value: formatINR(finalValue) },
             { label: 'Date Range', value: `${startDate} to ${endDate}` },
             { label: 'CAGR', value: result.cagrPct !== null ? `${result.cagrPct.toFixed(2)}% p.a.` : 'N/A' },
             { label: 'XIRR', value: result.xirrPct !== null ? `${result.xirrPct.toFixed(2)}% p.a.` : 'N/A' },

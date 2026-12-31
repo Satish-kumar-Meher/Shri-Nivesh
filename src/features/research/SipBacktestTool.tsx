@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Download, FileDown } from 'lucide-react';
+import { Download } from 'lucide-react';
 import {
   Button,
   ChartContainer,
@@ -29,7 +29,6 @@ import {
   downloadCsvFile,
   type SipFrequency,
 } from '@/utils/researchMath';
-import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import { formatCompactINR, formatINR, formatNav, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
 import type { DirectoryScheme } from '@/types';
@@ -102,46 +101,6 @@ export function SipBacktestTool() {
     );
   };
 
-  const handleExportPdf = () => {
-    if (!detail || !result) return;
-    const recentRows = result.ledger.slice(-36);
-    void generateShriNiveshPdf({
-      fileName: `shrinivesh-sip-backtest-${detail.scheme.schemeCode}.pdf`,
-      eyebrow: 'Research Tool · Historical Cash-Flow Simulation',
-      reportTitle: 'SIP Backtest Report',
-      reportSubtitle: detail.scheme.fullName,
-      sections: [
-        {
-          type: 'summary',
-          title: 'SIP Backtest Summary',
-          items: [
-            { label: 'Scheme', value: `${detail.scheme.fullName} (${detail.scheme.schemeCode})` },
-            { label: 'Installments', value: String(result.ledger.length) },
-            { label: 'Total Invested', value: formatINR(result.totalInvested) },
-            { label: 'Current / Ending Value', value: formatINR(result.currentValue) },
-            { label: 'Net Gain', value: formatINR(result.gain) },
-            { label: 'Annualized XIRR', value: result.xirrPct !== null ? `${result.xirrPct.toFixed(2)}%` : 'N/A' },
-          ],
-        },
-        {
-          type: 'table',
-          title: `Transaction Ledger (Latest ${recentRows.length} Installments)`,
-          headers: ['#', 'NAV Date', 'Amount', 'NAV', 'Units', 'Total Invested', 'Market Value'],
-          rows: recentRows.map((r) => [
-            String(r.installment),
-            r.navDate,
-            formatINR(r.amount),
-            r.nav.toFixed(4),
-            r.units.toFixed(4),
-            formatINR(r.cumulativeInvested),
-            formatINR(r.marketValue),
-          ]),
-        },
-      ],
-      notes: ['Data source: Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs.'],
-    });
-  };
-
   const visibleLedger = result
     ? showAllLedger
       ? result.ledger
@@ -154,18 +113,48 @@ export function SipBacktestTool() {
       title="SIP backtest"
       description="Simulate real recurring SIP installments using actual historical daily NAVs, with support for monthly, quarterly, or yearly frequency, optional annual step-up, and a downloadable transaction ledger."
       dataSourceLabel="Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs"
+      pdfFileName={detail ? `shrinivesh-sip-backtest-${detail.scheme.schemeCode}.pdf` : undefined}
+      pdfDisabled={!detail || !result}
+      getPdfSections={() => {
+        if (!detail || !result) return [];
+        const recentRows = result.ledger.slice(-36);
+        return [
+          {
+            type: 'summary',
+            title: 'User Inputs & SIP Summary',
+            items: [
+              { label: 'Scheme', value: `${detail.scheme.fullName} (${detail.scheme.schemeCode})` },
+              { label: 'SIP Amount / Frequency', value: `${formatINR(Number(amount) || 0)} (${frequency})` },
+              { label: 'SIP Day / Annual Step-Up', value: `Day ${sipDay} / ${stepUp}%` },
+              { label: 'Date Range', value: `${startDate} to ${effectiveEnd}` },
+              { label: 'Installments', value: String(result.ledger.length) },
+              { label: 'Total Invested', value: formatINR(result.totalInvested) },
+              { label: 'Current / Ending Value', value: formatINR(result.currentValue) },
+              { label: 'Net Gain / XIRR', value: `${formatINR(result.gain)} (${result.xirrPct !== null ? `${result.xirrPct.toFixed(2)}%` : 'N/A'})` },
+            ],
+          },
+          {
+            type: 'table',
+            title: `Transaction Ledger (Latest ${recentRows.length} Installments)`,
+            headers: ['#', 'NAV Date', 'Amount', 'NAV', 'Units', 'Total Invested', 'Market Value'],
+            rows: recentRows.map((r) => [
+              String(r.installment),
+              r.navDate,
+              formatINR(r.amount),
+              r.nav.toFixed(4),
+              r.units.toFixed(4),
+              formatINR(r.cumulativeInvested),
+              formatINR(r.marketValue),
+            ]),
+          },
+        ];
+      }}
       headerActions={
         result ? (
-          <>
-            <Button variant="secondary" size="sm" onClick={handleExportLedger}>
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Export Ledger CSV</span>
-            </Button>
-            <Button variant="secondary" size="sm" onClick={handleExportPdf}>
-              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download PDF</span>
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={handleExportLedger}>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export Ledger CSV</span>
+          </Button>
         ) : null
       }
       methodologyPoints={[

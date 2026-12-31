@@ -121,6 +121,20 @@ export function LifeCoverCalculator() {
       getPdfSections={() => [
         {
           type: 'summary',
+          title: 'User Inputs',
+          items: [
+            { label: 'Annual Income', value: formatINR(annualIncome) },
+            { label: 'Income Replacement Years', value: `${yearsIncomeReplacement} yrs` },
+            { label: 'Annual Household Expenses', value: formatINR(annualHouseholdExpenses) },
+            { label: 'Outstanding Loans', value: formatINR(outstandingLoans) },
+            { label: 'Dependants Support', value: formatINR(dependantsRequirement) },
+            { label: 'Future Goals', value: formatINR(futureGoals) },
+            { label: 'Existing Life Cover', value: formatINR(existingLifeCover) },
+            { label: 'Existing Financial Assets', value: formatINR(existingFinancialAssets) },
+          ],
+        },
+        {
+          type: 'summary',
           title: 'Protection Summary',
           items: [
             { label: 'Total Required Protection', value: formatINR(result.totalRequiredProtection) },

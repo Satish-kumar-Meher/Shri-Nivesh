@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Download, FileDown, RotateCcw } from 'lucide-react';
+import { Download, RotateCcw } from 'lucide-react';
 import {
   Button,
   EmptyState,
@@ -17,7 +17,6 @@ import { queryKeys } from '@/api/queryKeys';
 import { fetchBatchSchemeMetrics, fetchMfDirectory, searchMfSchemes } from '@/services/mfApiService';
 import { useDebounce } from '@/hooks/useDebounce';
 import { downloadCsvFile } from '@/utils/researchMath';
-import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import { formatNav, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
 import { cn } from '@/utils/cn';
@@ -207,14 +206,26 @@ export function FundScreenerTool() {
     );
   };
 
-  const handleExportPdf = () => {
-    if (enrichedRows.length === 0) return;
-    void generateShriNiveshPdf({
-      fileName: 'shrinivesh-screener.pdf',
-      eyebrow: 'Research Tool · Multi-Filter Screening',
-      reportTitle: 'Mutual Fund Screener Report',
-      reportSubtitle: `${enrichedRows.length} schemes on current page`,
-      sections: [
+  const facets = data?.facets;
+
+  return (
+    <ResearchToolShell
+      eyebrow="Research Tool · Multi-Filter Screening"
+      title="Fund screener"
+      description="Screen official AMFI-listed mutual funds by asset class, subcategory, AMC, plan, option, track record, trailing CAGR, volatility, drawdown, and 3-year rolling consistency — computed live from real NAV histories."
+      dataSourceLabel="AMFI NAVAll.txt directory + server-cached MFapi.in daily NAV metrics"
+      pdfFileName="shrinivesh-screener.pdf"
+      pdfDisabled={enrichedRows.length === 0}
+      getPdfSections={() => [
+        {
+          type: 'summary',
+          title: 'Active Screener Filters',
+          items: [
+            { label: 'Search Query', value: searchInput || 'All' },
+            { label: 'Sort Metric', value: `${sortKey} (${sortDir})` },
+            { label: 'Schemes Shown', value: String(enrichedRows.length) },
+          ],
+        },
         {
           type: 'table',
           title: 'Screened Schemes',
@@ -239,30 +250,12 @@ export function FundScreenerTool() {
             metric?.maxDrawdownPct !== null && metric?.maxDrawdownPct !== undefined ? `${metric.maxDrawdownPct.toFixed(2)}%` : 'N/A',
           ]),
         },
-      ],
-      notes: ['Data source: AMFI NAVAll.txt directory + MFapi.in daily NAV metrics.'],
-    });
-  };
-
-  const facets = data?.facets;
-
-  return (
-    <ResearchToolShell
-      eyebrow="Research Tool · Multi-Filter Screening"
-      title="Fund screener"
-      description="Screen official AMFI-listed mutual funds by asset class, subcategory, AMC, plan, option, track record, trailing CAGR, volatility, drawdown, and 3-year rolling consistency — computed live from real NAV histories."
-      dataSourceLabel="AMFI NAVAll.txt directory + server-cached MFapi.in daily NAV metrics"
+      ]}
       headerActions={
-        <>
-          <Button variant="secondary" size="sm" onClick={handleExportCsv} disabled={enrichedRows.length === 0}>
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Export CSV</span>
-          </Button>
-          <Button variant="secondary" size="sm" onClick={handleExportPdf} disabled={enrichedRows.length === 0}>
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Download PDF</span>
-          </Button>
-        </>
+        <Button variant="secondary" size="sm" onClick={handleExportCsv} disabled={enrichedRows.length === 0}>
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Export CSV</span>
+        </Button>
       }
       methodologyPoints={[
         'Returns (1Y, 3Y CAGR, 5Y CAGR), annualized volatility (daily std dev × √252), maximum drawdown, and 3-year positive rolling consistency are computed server-side from verified ascending MFapi.in NAV series.',

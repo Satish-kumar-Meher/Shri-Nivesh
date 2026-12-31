@@ -67,11 +67,15 @@ export function RetirementStressTestTool() {
       getPdfSections={() => [
         {
           type: 'summary',
-          title: 'Retirement Plan Assumptions & Monte Carlo',
+          title: 'User Inputs & Plan Assumptions',
           items: [
             { label: 'Current / Retirement Age', value: `${inputs.currentAge} / ${inputs.retirementAge} yrs` },
-            { label: 'Base Corpus at Retirement', value: formatINR(result.baseCorpusAtRetirement) },
-            { label: 'Current Savings / Monthly SIP', value: `${formatINR(inputs.currentSavings)} / ${formatINR(inputs.monthlySip)}` },
+            { label: 'Current Savings', value: formatINR(inputs.currentSavings) },
+            { label: 'Monthly SIP Till Retirement', value: formatINR(inputs.monthlySip) },
+            { label: 'Current Monthly Expense', value: formatINR(inputs.currentMonthlyExpense) },
+            { label: 'Inflation Rate', value: `${inputs.inflationPct}%` },
+            { label: 'Pre-Ret / Post-Ret Return', value: `${inputs.preRetReturnPct}% / ${inputs.postRetReturnPct}%` },
+            { label: 'Post-Ret Equity %', value: `${inputs.postRetEquityPct}%` },
             { label: 'MC Survival Probability', value: `${result.survivalRatePct.toFixed(1)}%` },
           ],
         },

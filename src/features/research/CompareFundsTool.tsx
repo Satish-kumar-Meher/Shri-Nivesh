@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Download, FileDown, X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import {
   Button,
   ChartContainer,
@@ -28,7 +28,6 @@ import {
   useSchemeDetailsBatch,
 } from './useSchemeDetailsBatch';
 import { buildComparisonAnalysis, downloadCsvFile } from '@/utils/researchMath';
-import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import { formatCompactINR, formatINR, formatNav, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
 import { cn } from '@/utils/cn';
@@ -138,64 +137,63 @@ export function CompareFundsTool() {
     );
   };
 
-  const handleExportPdf = () => {
-    if (!comparison) return;
-    void generateShriNiveshPdf({
-      fileName: 'shrinivesh-fund-comparison.pdf',
-      eyebrow: 'Research Tool · Multi-Scheme Comparison',
-      reportTitle: 'Mutual Fund Comparison Report',
-      reportSubtitle: `Shared window · Initial Amount: ${formatINR(parsedAmount)}`,
-      sections: [
-        {
-          type: 'table',
-          title: 'Scheme Comparison Summary',
-          headers: [
-            'Scheme',
-            'Window',
-            `Value of ${formatINR(parsedAmount)}`,
-            'Abs. Return',
-            'CAGR',
-            'Volatility',
-            'Max DD',
-            'SIP XIRR',
-          ],
-          rows: comparison.summaries.map((s) => [
-            s.label,
-            `${s.startDate} to ${s.endDate}`,
-            formatINR(s.endingValue),
-            s.absoluteReturnPct !== null ? `${s.absoluteReturnPct.toFixed(2)}%` : 'N/A',
-            s.cagrPct !== null ? `${s.cagrPct.toFixed(2)}%` : 'N/A',
-            s.volatilityPct !== null ? `${s.volatilityPct.toFixed(2)}%` : 'N/A',
-            s.maxDrawdownPct !== null ? `${s.maxDrawdownPct.toFixed(2)}%` : 'N/A',
-            s.sipXirrPct !== null ? `${s.sipXirrPct.toFixed(2)}%` : 'N/A',
-          ]),
-        },
-      ],
-      notes: [
-        'Schemes are aligned strictly to their shared overlapping date window.',
-        'Data source: Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs.',
-      ],
-    });
-  };
-
   return (
     <ResearchToolShell
       eyebrow="Research Tool · Multi-Scheme Comparison"
       title="Compare mutual funds"
       description="Put up to four mutual fund schemes side by side over their shared overlapping NAV history to compare growth, annualized returns, volatility, drawdown, and monthly SIP outcomes."
       dataSourceLabel="Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs"
+      pdfFileName="shrinivesh-fund-comparison.pdf"
+      pdfDisabled={!comparison}
+      getPdfSections={() =>
+        comparison
+          ? [
+              {
+                type: 'summary',
+                title: 'User Inputs',
+                items: [
+                  { label: 'Plan Filter', value: planFilter },
+                  { label: 'Initial Investment', value: formatINR(parsedAmount) },
+                  { label: 'Schemes Compared', value: String(comparison.summaries.length) },
+                  {
+                    label: 'Shared Window',
+                    value: `${comparison.summaries[0]?.startDate ?? ''} to ${comparison.summaries[0]?.endDate ?? ''}`,
+                  },
+                ],
+              },
+              {
+                type: 'table',
+                title: 'Scheme Comparison Summary',
+                headers: [
+                  'Scheme',
+                  'Window',
+                  `Value of ${formatINR(parsedAmount)}`,
+                  'Abs. Return',
+                  'CAGR',
+                  'Volatility',
+                  'Max DD',
+                  'SIP XIRR',
+                ],
+                rows: comparison.summaries.map((s) => [
+                  s.label,
+                  `${s.startDate} to ${s.endDate}`,
+                  formatINR(s.endingValue),
+                  s.absoluteReturnPct !== null ? `${s.absoluteReturnPct.toFixed(2)}%` : 'N/A',
+                  s.cagrPct !== null ? `${s.cagrPct.toFixed(2)}%` : 'N/A',
+                  s.volatilityPct !== null ? `${s.volatilityPct.toFixed(2)}%` : 'N/A',
+                  s.maxDrawdownPct !== null ? `${s.maxDrawdownPct.toFixed(2)}%` : 'N/A',
+                  s.sipXirrPct !== null ? `${s.sipXirrPct.toFixed(2)}%` : 'N/A',
+                ]),
+              },
+            ]
+          : []
+      }
       headerActions={
         comparison ? (
-          <>
-            <Button variant="secondary" size="sm" onClick={handleExportCsv}>
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Export CSV</span>
-            </Button>
-            <Button variant="secondary" size="sm" onClick={handleExportPdf}>
-              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download PDF</span>
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export CSV</span>
+          </Button>
         ) : null
       }
       methodologyPoints={[

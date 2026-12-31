@@ -1,6 +1,11 @@
-import { useState, type ReactNode } from 'react';
-import { Check, ChevronDown, Info, Link2 } from 'lucide-react';
+import { useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronDown, FileDown, Info, Link2 } from 'lucide-react';
 import { Button, SectionHeading } from '@/components/ui';
+import {
+  captureChartsFromElement,
+  generateShriNiveshPdf,
+  type ShriNiveshPdfSection,
+} from '@/utils/shriNiveshPdf';
 
 export interface ResearchToolShellProps {
   eyebrow: string;
@@ -10,6 +15,9 @@ export interface ResearchToolShellProps {
   methodologyPoints: string[];
   assumptions: string[];
   headerActions?: ReactNode;
+  getPdfSections?: () => ShriNiveshPdfSection[];
+  pdfFileName?: string;
+  pdfDisabled?: boolean;
   children: ReactNode;
 }
 
@@ -21,9 +29,38 @@ export function ResearchToolShell({
   methodologyPoints,
   assumptions,
   headerActions,
+  getPdfSections,
+  pdfFileName,
+  pdfDisabled,
   children,
 }: ResearchToolShellProps) {
   const [copied, setCopied] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleDownloadPdf = async () => {
+    if (!getPdfSections) return;
+    const slug =
+      pdfFileName ??
+      `shrinivesh-${title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')}.pdf`;
+
+    const dataSections = getPdfSections();
+    const chartSections = await captureChartsFromElement(containerRef.current);
+
+    await generateShriNiveshPdf({
+      fileName: slug,
+      eyebrow,
+      reportTitle: title,
+      sections: [...dataSections, ...chartSections],
+      notes: [
+        `Data source: ${dataSourceLabel}`,
+        ...methodologyPoints,
+        ...assumptions,
+      ],
+    });
+  };
 
   const handleCopyLink = async () => {
     try {
@@ -36,7 +73,7 @@ export function ResearchToolShell({
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <SectionHeading
         as="h1"
         eyebrow={eyebrow}
@@ -45,6 +82,17 @@ export function ResearchToolShell({
         action={
           <div className="flex flex-wrap items-center gap-2">
             {headerActions}
+            {getPdfSections ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => { void handleDownloadPdf(); }}
+                disabled={pdfDisabled}
+              >
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Download PDF</span>
+              </Button>
+            ) : null}
             <Button variant="secondary" size="sm" onClick={() => { void handleCopyLink(); }}>
               {copied ? (
                 <>

@@ -20,6 +20,12 @@ export type ShriNiveshPdfSection =
       type: 'text';
       title?: string;
       body: string;
+    }
+  | {
+      type: 'image';
+      title: string;
+      dataUrl: string;
+      aspectRatio: number;
     };
 
 export interface ShriNiveshPdfOptions {
@@ -401,6 +407,37 @@ export async function generateShriNiveshPdf(options: ShriNiveshPdfOptions): Prom
         y += 11;
       }
       y += 8;
+    } else if (section.type === 'image') {
+      const maxImgW = contentWidth - 12;
+      const maxImgH = 210;
+      const ratio = section.aspectRatio > 0 ? section.aspectRatio : 2;
+      let imgW = maxImgW;
+      let imgH = imgW / ratio;
+      if (imgH > maxImgH) {
+        imgH = maxImgH;
+        imgW = imgH * ratio;
+      }
+
+      ensureSpace(imgH + 34);
+
+      doc.setTextColor(...FOREST);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(sanitizePdfText(section.title), marginX, y);
+      y += 8;
+
+      const imgX = marginX + (contentWidth - imgW) / 2;
+      doc.setFillColor(...WHITE);
+      doc.setDrawColor(...BORDER_WARM);
+      doc.setLineWidth(0.75);
+      doc.roundedRect(marginX, y, contentWidth, imgH + 12, 4, 4, 'FD');
+
+      try {
+        doc.addImage(section.dataUrl, 'PNG', imgX, y + 6, imgW, imgH);
+      } catch {
+        // Ignore image draw failure gracefully
+      }
+      y += imgH + 24;
     }
   }
 
@@ -442,4 +479,78 @@ export async function generateShriNiveshPdf(options: ShriNiveshPdfOptions): Prom
     ? options.fileName
     : `${options.fileName}.pdf`;
   doc.save(safeName);
+}
+
+export async function captureChartsFromElement(
+  container: HTMLElement | null
+): Promise<ShriNiveshPdfSection[]> {
+  if (!container) return [];
+  const svgs = Array.from(container.querySelectorAll<SVGSVGElement>('svg.recharts-surface'));
+  const results: ShriNiveshPdfSection[] = [];
+
+  for (let i = 0; i < svgs.length; i += 1) {
+    const svg = svgs[i];
+    const rect = svg.getBoundingClientRect();
+    const width = Math.round(rect.width);
+    const height = Math.round(rect.height);
+    if (width < 80 || height < 50) continue;
+
+    const card = svg.closest('section, article, div.rounded-xl, div.rounded-2xl');
+    const headingEl = card?.querySelector('h2, h3');
+    const title = headingEl?.textContent?.trim() || `Chart ${results.length + 1}`;
+
+    try {
+      const cloned = svg.cloneNode(true) as SVGSVGElement;
+      cloned.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      cloned.setAttribute('width', String(width));
+      cloned.setAttribute('height', String(height));
+      if (!cloned.getAttribute('viewBox')) {
+        cloned.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      }
+
+      const serialized = new XMLSerializer().serializeToString(cloned);
+      const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const dataUrl = await new Promise<string | null>((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = 2;
+          const canvas = document.createElement('canvas');
+          canvas.width = width * scale;
+          canvas.height = height * scale;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            URL.revokeObjectURL(url);
+            resolve(null);
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
+        img.src = url;
+      });
+
+      if (dataUrl) {
+        results.push({
+          type: 'image',
+          title,
+          dataUrl,
+          aspectRatio: width / height,
+        });
+      }
+    } catch {
+      // Skip chart if serialization fails
+    }
+  }
+
+  return results;
 }

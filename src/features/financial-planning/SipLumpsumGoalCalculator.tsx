@@ -91,9 +91,15 @@ export function SipLumpsumGoalCalculator({ defaultMode = 'sip' }: SipLumpsumGoal
       getPdfSections={() => [
         {
           type: 'summary',
-          title: 'Wealth & Goal Projection Summary',
+          title: 'User Inputs & Projection Summary',
           items: [
             { label: 'Calculator Mode', value: mode.toUpperCase() },
+            { label: 'Monthly SIP', value: mode === 'lumpsum' ? 'N/A' : formatINR(monthlySip) },
+            { label: 'Initial Lumpsum', value: mode === 'sip' ? 'N/A' : formatINR(initialLumpsum) },
+            { label: 'Expected Return (p.a.)', value: `${annualReturnPct}%` },
+            { label: 'Investment Tenure', value: `${years} Years` },
+            { label: 'Annual Step-Up / Inflation', value: `${stepUpPct}% / ${inflationPct}%` },
+            ...(mode === 'goal' ? [{ label: 'Target Corpus', value: formatINR(targetCorpus) }] : []),
             { label: 'Total Invested', value: formatINR(result.totalInvested) },
             { label: 'Estimated Gains', value: formatINR(result.estimatedGains) },
             { label: 'Projected Future Value', value: formatINR(result.futureValue) },

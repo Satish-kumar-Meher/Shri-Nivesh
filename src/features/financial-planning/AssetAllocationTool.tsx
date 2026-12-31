@@ -77,8 +77,9 @@ export function AssetAllocationTool() {
       getPdfSections={() => [
         {
           type: 'summary',
-          title: 'Portfolio Allocation Summary',
+          title: 'User Inputs & Portfolio Summary',
           items: [
+            { label: 'Entered Mix (Eq / Debt / Gold)', value: `${equity}% / ${debt}% / ${gold}%` },
             { label: 'Total Portfolio Amount', value: formatINR(amount) },
             { label: 'Investment Horizon', value: `${horizonYears} Years` },
             { label: 'Expected Blended Return', value: `${result.blendedReturnPct.toFixed(2)}% p.a.` },

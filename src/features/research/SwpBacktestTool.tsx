@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Download, FileDown, X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import {
   Button,
   ChartContainer,
@@ -23,7 +23,6 @@ import { ResearchToolShell } from './ResearchToolShell';
 import { SchemePicker } from './SchemePicker';
 import { POPULAR_RESEARCH_PRESETS, useSchemeDetailsBatch } from './useSchemeDetailsBatch';
 import { calculateMultiFundSwpBacktest, downloadCsvFile } from '@/utils/researchMath';
-import { generateShriNiveshPdf } from '@/utils/shriNiveshPdf';
 import { formatCompactINR, formatINR, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
 import type { DirectoryScheme } from '@/types';
@@ -120,43 +119,6 @@ export function SwpBacktestTool() {
     );
   };
 
-  const handleExportPdf = () => {
-    if (!result) return;
-    const recentRows = result.ledger.slice(-36);
-    void generateShriNiveshPdf({
-      fileName: 'shrinivesh-swp-backtest.pdf',
-      eyebrow: 'Research Tool · Withdrawal Stress Test',
-      reportTitle: 'SWP Backtest Report',
-      reportSubtitle: `Initial Corpus: ${formatINR(Number(corpus) || 0)} · ${result.ledger.length} months`,
-      sections: [
-        {
-          type: 'summary',
-          title: 'SWP Backtest Summary',
-          items: [
-            { label: 'Initial Corpus', value: formatINR(result.initialCorpus) },
-            { label: 'Total Withdrawn', value: formatINR(result.totalWithdrawn) },
-            { label: 'Ending Portfolio Value', value: formatINR(result.endingValue) },
-            { label: 'Total Shortfall', value: formatINR(result.totalShortfall) },
-          ],
-        },
-        {
-          type: 'table',
-          title: `Withdrawal Ledger (Latest ${recentRows.length} Months)`,
-          headers: ['Month #', 'NAV Date', 'Requested', 'Actual Withdrawn', 'Shortfall', 'Ending Value'],
-          rows: recentRows.map((r) => [
-            String(r.monthNumber),
-            r.navDate,
-            formatINR(r.requestedWithdrawal),
-            formatINR(r.actualWithdrawal),
-            formatINR(r.shortfall),
-            formatINR(r.portfolioValueAfter),
-          ]),
-        },
-      ],
-      notes: ['Data source: Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs.'],
-    });
-  };
-
   const visibleLedger = result
     ? showAllLedger
       ? result.ledger
@@ -169,18 +131,47 @@ export function SwpBacktestTool() {
       title="SWP backtest"
       description="Stress-test regular monthly withdrawals from a single fund or a weighted basket of up to four funds against actual historical NAVs, with non-negative unit floor protection and depletion tracking."
       dataSourceLabel="Official AMFI NAVAll.txt + MFapi.in Historical Daily NAVs"
+      pdfFileName="shrinivesh-swp-backtest.pdf"
+      pdfDisabled={!result}
+      getPdfSections={() => {
+        if (!result) return [];
+        const recentRows = result.ledger.slice(-36);
+        return [
+          {
+            type: 'summary',
+            title: 'User Inputs & SWP Summary',
+            items: [
+              { label: 'Initial Corpus', value: formatINR(result.initialCorpus) },
+              { label: 'Monthly Withdrawal', value: formatINR(Number(monthlyWithdrawal) || 0) },
+              { label: 'Escalation / Day', value: `${escalationPct}% p.a. / Day ${withdrawalDay}` },
+              { label: 'Date Range', value: `${result.startDate} to ${result.endDate}` },
+              { label: 'Total Withdrawn', value: formatINR(result.totalWithdrawn) },
+              { label: 'Ending Portfolio Value', value: formatINR(result.endingValue) },
+              { label: 'Total Shortfall', value: formatINR(result.totalShortfall) },
+              { label: 'Basket Schemes', value: String(allocations.length) },
+            ],
+          },
+          {
+            type: 'table',
+            title: `Withdrawal Ledger (Latest ${recentRows.length} Months)`,
+            headers: ['Month #', 'NAV Date', 'Requested', 'Actual Withdrawn', 'Shortfall', 'Ending Value'],
+            rows: recentRows.map((r) => [
+              String(r.monthNumber),
+              r.navDate,
+              formatINR(r.requestedWithdrawal),
+              formatINR(r.actualWithdrawal),
+              formatINR(r.shortfall),
+              formatINR(r.portfolioValueAfter),
+            ]),
+          },
+        ];
+      }}
       headerActions={
         result ? (
-          <>
-            <Button variant="secondary" size="sm" onClick={handleExportCsv}>
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Export Ledger CSV</span>
-            </Button>
-            <Button variant="secondary" size="sm" onClick={handleExportPdf}>
-              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Download PDF</span>
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export Ledger CSV</span>
+          </Button>
         ) : null
       }
       methodologyPoints={[

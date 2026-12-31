@@ -70,9 +70,13 @@ export function TaxEstimatorTool() {
       getPdfSections={() => [
         {
           type: 'summary',
-          title: 'Capital Gains Tax Summary',
+          title: 'User Inputs & Tax Summary',
           items: [
             { label: 'Classification', value: result.classification.toUpperCase() },
+            { label: 'Holding Period', value: `${inputs.holdingMonths} months` },
+            { label: 'Purchase Cost', value: formatINR(inputs.purchaseCost) },
+            { label: 'Redemption Value', value: formatINR(inputs.redemptionValue) },
+            { label: 'Applicable Rate / Surcharge', value: `${result.applicableRatePct}% / ${inputs.surchargePct}%` },
             { label: 'Gain Type', value: `${result.gainType} (${result.sectionLabel})` },
             { label: 'Total Estimated Tax', value: formatINR(result.totalTax) },
             { label: 'Net Post-Tax Proceeds', value: formatINR(result.netPostTaxProceeds) },

@@ -1,7 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Download, FileDown, Info, Link2, RotateCcw } from 'lucide-react';
 import { Button, SectionHeading } from '@/components/ui';
-import { generateShriNiveshPdf, type ShriNiveshPdfSection } from '@/utils/shriNiveshPdf';
+import {
+  captureChartsFromElement,
+  generateShriNiveshPdf,
+  type ShriNiveshPdfSection,
+} from '@/utils/shriNiveshPdf';
 
 export interface CalculatorShellProps {
   eyebrow: string;
@@ -31,6 +35,7 @@ export function CalculatorShell({
   children,
 }: CalculatorShellProps) {
   const [copied, setCopied] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleShare = async () => {
     try {
@@ -42,7 +47,7 @@ export function CalculatorShell({
     }
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     const slug =
       pdfFileName ??
       `shrinivesh-${title
@@ -50,21 +55,23 @@ export function CalculatorShell({
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')}.pdf`;
 
-    const sections: ShriNiveshPdfSection[] = getPdfSections
+    const dataSections: ShriNiveshPdfSection[] = getPdfSections
       ? getPdfSections()
       : [{ type: 'text', title, body: description }];
 
-    void generateShriNiveshPdf({
+    const chartSections = await captureChartsFromElement(containerRef.current);
+
+    await generateShriNiveshPdf({
       fileName: slug,
       eyebrow,
       reportTitle: title,
-      sections,
+      sections: [...dataSections, ...chartSections],
       notes: [...formulas, ...assumptions],
     });
   };
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <SectionHeading
         as="h1"
         eyebrow={eyebrow}
@@ -82,7 +89,7 @@ export function CalculatorShell({
                 <span>Download CSV</span>
               </Button>
             ) : null}
-            <Button variant="secondary" size="sm" onClick={handleDownloadPdf}>
+            <Button variant="secondary" size="sm" onClick={() => { void handleDownloadPdf(); }}>
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Download PDF</span>
             </Button>
