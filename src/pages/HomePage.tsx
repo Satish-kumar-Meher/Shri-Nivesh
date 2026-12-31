@@ -45,8 +45,8 @@ const TOOL_HIGHLIGHTS = CALCULATOR_MODULES.filter((mod) =>
 
 export function HomePage() {
   useDocumentTitle(
-    'ShriNivesh — Mutual Fund Research, Calculators & Portfolio Analytics',
-    'Calm, transparent Indian mutual fund research, planning calculators, Portfolio X-Ray analytics, and live financial and mutual fund news.'
+    'ShriNivesh - Smarter Mutual Fund Investing',
+    'ShriNivesh is an AMFI-registered mutual fund distributor (ARN-312321) offering mutual fund research, SIP & SWP backtesting, financial calculators, and Portfolio X-Ray analytics.'
   );
 
   return (

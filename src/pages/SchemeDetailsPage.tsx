@@ -21,7 +21,7 @@ import { MfApiError, fetchMfSchemeDetail } from '@/services/mfApiService';
 import { calculateNavRiskMetrics, calculateTrailingReturns } from '@/utils/mfReturns';
 import { formatNav, formatPercent } from '@/utils/currency';
 import { formatDisplayDate } from '@/utils/date';
-import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useDocumentTitle, useJsonLd } from '@/hooks/useDocumentTitle';
 
 type DetailTab = 'overview' | 'returns' | 'risk';
 
@@ -67,8 +67,27 @@ export function SchemeDetailsPage() {
 
   useDocumentTitle(
     scheme ? scheme.fullName : `Scheme ${schemeCode}`,
-    'Live Indian mutual fund scheme research: historical NAV chart, trailing returns, actual NAV SIP/lumpsum backtests, drawdown risk, and disclosures.'
+    scheme
+      ? `${scheme.fullName} (${scheme.fundHouse}) — Live NAV, trailing returns, SIP/lumpsum backtests, and drawdown analytics on ShriNivesh.`
+      : 'Live Indian mutual fund scheme research: historical NAV chart, trailing returns, actual NAV SIP/lumpsum backtests, drawdown risk, and disclosures.'
   );
+
+  const schemeJsonLd = useMemo(() => {
+    if (!scheme) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'FinancialProduct',
+      name: scheme.fullName,
+      category: `${scheme.assetClass} - ${scheme.subCategory}`,
+      provider: {
+        '@type': 'Organization',
+        name: scheme.fundHouse,
+      },
+      url: `https://www.shrinivesh.com/mutual-funds/${scheme.schemeCode}`,
+    };
+  }, [scheme]);
+
+  useJsonLd('scheme-details', schemeJsonLd);
 
   return (
     <PageContainer className="py-6 sm:py-8 lg:py-10 space-y-6">

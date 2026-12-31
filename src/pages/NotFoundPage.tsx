@@ -3,7 +3,9 @@ import { Button, PageContainer } from '@/components/ui';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 export function NotFoundPage() {
-  useDocumentTitle('Page Not Found', 'The requested ShriNivesh page could not be found.');
+  useDocumentTitle('Page Not Found', 'The requested ShriNivesh page could not be found.', {
+    noindex: true,
+  });
 
   return (
     <PageContainer size="narrow" className="py-20 text-center">
